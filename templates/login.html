@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}登录{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>用户登录</h2>
+    <form method="POST">
+        用户名：<input type="text" name="username" required><br>
+        密码：<input type="password" name="password" required><br>
+        <input type="submit" value="登录">
+    </form>
+    <p>没有账号？<a href="/register">去注册</a></p>
+</div>
+{% endblock %}

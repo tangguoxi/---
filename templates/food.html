@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}记录饮食{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>记录今日饮食</h2>
+    <div style="text-align:center;margin-bottom:20px;">
+        <img src="{{ url_for('static', filename='images/food-icon.png') }}" class="icon-img" alt="食物">
+    </div>
+
+    <!-- 搜索框 -->
+    <input type="text" id="foodSearch" placeholder="搜索食物..." onkeyup="searchFood()" style="width:100%;padding:12px;margin-bottom:10px;">
+    <div id="suggestions" style="max-height:200px;overflow-y:auto;border:1px solid #ddd;border-radius:8px;margin-bottom:15px;"></div>
+
+    <!-- 食物选择下拉框 -->
+    <select id="foodSelect" onchange="selectFoodFromDropdown(this)" style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;">
+        <option value="">选择已有食物...</option>
+        {% for food in foods %}
+            <option value="{{ food.name }}|{{ food.calories }}">{{ food.name }} ({{ food.calories }} kcal/100g)</option>
+        {% endfor %}
+    </select>
+
+    <!-- 折叠式添加新食物 -->
+    <div style="background:#f0f4ff;padding:15px;border-radius:12px;margin-bottom:20px;">
+        <button type="button" onclick="toggleAddForm()" style="background:#667eea;color:white;padding:10px 16px;border:none;border-radius:8px;cursor:pointer;">
+            添加新食物
+        </button>
+        <div id="addFoodForm" style="display:none;margin-top:15px;">
+            <form id="addFoodFormData" onsubmit="addNewFood(event)">
+                <input type="text" id="newFoodName" placeholder="食物名称" required style="width:100%;padding:10px;margin:5px 0;border-radius:8px;">
+                <input type="number" id="newFoodCalories" placeholder="热量（每100g大卡）" required style="width:100%;padding:10px;margin:5px 0;border-radius:8px;">
+                <button type="submit" style="background:#27ae60;color:white;padding:10px 20px;border:none;border-radius:8px;margin-top:10px;">确认添加</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 记录表单 -->
+    <form method="POST">
+        <label>食物名称：</label>
+        <input type="text" name="food" id="foodName" required style="width:100%;padding:12px;margin:8px 0;border-radius:8px;">
+        
+        <label>热量（大卡）：</label>
+        <input type="number" name="calories" id="calories" required style="width:100%;padding:12px;margin:8px 0;border-radius:8px;">
+        
+        <label>日期：</label>
+        <input type="date" name="date" required style="width:100%;padding:12px;margin:8px 0;border-radius:8px;">
+        
+        <input type="submit" value="保存记录" style="background:#667eea;color:white;padding:14px;border:none;border-radius:12px;width:100%;margin-top:15px;font-weight:600;">
+    </form>
+</div>
+
+<script>
+// 切换添加表单
+function toggleAddForm() {
+    const form = document.getElementById('addFoodForm');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+// 搜索食物
+async function searchFood() {
+    const q = document.getElementById('foodSearch').value;
+    if (q.length < 2) {
+        document.getElementById('suggestions').innerHTML = '';
+        return;
+    }
+    const res = await fetch(`/api/search_food?q=${q}`);
+    const foods = await res.json();
+    let html = '';
+    foods.forEach(f => {
+        html += `<div onclick="selectFood('${f.name}', ${f.calories})" 
+                      style="padding:12px;border-bottom:1px solid #eee;cursor:pointer;background:#f9f9f9;">
+                      ${f.name} - ${f.calories} kcal/100g
+                 </div>`;
+    });
+    document.getElementById('suggestions').innerHTML = html;
+}
+
+// 选择搜索结果
+function selectFood(n, c) {
+    document.getElementById('foodName').value = n;
+    document.getElementById('calories').value = c;
+    document.getElementById('suggestions').innerHTML = '';
+    document.getElementById('foodSearch').value = '';
+}
+
+// 下拉框选择
+function selectFoodFromDropdown(select) {
+    const value = select.value;
+    if (value) {
+        const [name, cal] = value.split('|');
+        document.getElementById('foodName').value = name;
+        document.getElementById('calories').value = cal;
+    }
+}
+
+// 添加新食物（AJAX）
+async function addNewFood(event) {
+    event.preventDefault();
+    const name = document.getElementById('newFoodName').value.trim();
+    const calories = document.getElementById('newFoodCalories').value;
+
+    if (!name || !calories) {
+        alert('请填写完整！');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('calories', calories);
+
+    const res = await fetch('/add_food', {
+        method: 'POST',
+        body: formData
+    });
+
+    const text = await res.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(text, 'text/html');
+    const flash = doc.querySelector('.flash');
+
+    if (flash && flash.classList.contains('success')) {
+        alert('食物添加成功！');
+        // 动态更新下拉框
+        const select = document.getElementById('foodSelect');
+        const option = document.createElement('option');
+        option.value = `${name}|${calories}`;
+        option.textContent = `${name} (${calories} kcal/100g)`;
+        select.appendChild(option);
+        // 清空表单
+        document.getElementById('newFoodName').value = '';
+        document.getElementById('newFoodCalories').value = '';
+        toggleAddForm();
+    } else {
+        alert('添加失败：食物可能已存在');
+    }
+}
+</script>
+{% endblock %}

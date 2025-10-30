@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}热量趋势{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>每日热量趋势图</h2>
+    <img src="data:image/png;base64,{{ img_data }}" style="width:100%;border-radius:8px;">
+</div>
+{% endblock %}

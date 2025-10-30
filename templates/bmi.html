@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}BMI评估{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>BMI健康评估</h2>
+    <div style="text-align:center;">
+        <p>您的BMI：<strong style="font-size:24px;">{{ bmi }}</strong></p>
+        <p>健康状态：<strong style="color:#e74c3c;">{{ status }}</strong></p>
+        <img src="{{ url_for('static', filename='images/' + img) }}" class="bmi-img" alt="{{ status }}">
+    </div>
+</div>
+{% endblock %}

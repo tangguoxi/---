@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}饮食记录{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>饮食记录列表</h2>
+    <a href="/export"><button style="background:#27ae60;color:white;margin:10px 0;">导出 Excel</button></a>
+    <table>
+        <tr><th>食物</th><th>热量</th><th>日期</th></tr>
+        {% for r in records %}
+        <tr><td>{{ r.food }}</td><td>{{ r.calories }}</td><td>{{ r.date }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

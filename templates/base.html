@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}饮食健康管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>饮食健康管理系统</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% if session.username %}
+    <nav>
+        <a href="/"><button>首页</button></a>
+        <a href="/profile"><button>个人信息</button></a>
+        <a href="/food"><button>记录饮食</button></a>
+        <a href="/records"><button>饮食记录</button></a>
+        <a href="/stats"><button>热量统计</button></a>
+        <a href="/bmi"><button>BMI评估</button></a>
+        <a href="/trend"><button>趋势图</button></a>
+        <a href="/logout"><button class="logout">退出登录</button></a>
+    </nav>
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

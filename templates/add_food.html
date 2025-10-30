@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}添加食物{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>添加新食物</h2>
+    <form method="POST">
+        食物名称：<input type="text" name="name" required><br>
+        热量（每100g大卡）：<input type="number" name="calories" required><br>
+        <input type="submit" value="添加">
+    </form>
+</div>
+{% endblock %}

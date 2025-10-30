@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}首页{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;">
+    <img src="{{ url_for('static', filename='images/welcome.jpg') }}" class="welcome-img" alt="欢迎">
+    {% if session.username %}
+        <h2>欢迎回来，{{ session.username }}！</h2>
+        <p style="color:#718096;margin:20px 0;font-size:18px;">今天也要健康饮食哦</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;text-align:center;">
+            <div><h3 style="color:#667eea;">{{ total_days }}</h3><p>坚持天数</p></div>
+            <div><h3 style="color:#764ba2;">{{ avg_calories }}</h3><p>平均热量</p></div>
+            <div><h3 style="color:#e74c3c;">{{ bmi }}</h3><p>当前BMI</p></div>
+        </div>
+    {% else %}
+        <h2>欢迎使用系统</h2>
+        <p style="color:#718096;margin:20px 0;font-size:18px;">科学记录，健康生活</p>
+        <div class="home-buttons">
+            <a href="/login"><button style="background:#667eea;color:white;border:none;">去登录</button></a>
+            <a href="/register"><button style="background:#764ba2;color:white;border:none;">去注册</button></a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}个人信息{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>完善个人信息</h2>
+    <form method="POST">
+        年龄：<input type="number" name="age" value="{{ user.age or '' }}"><br>
+        性别：<input type="text" name="gender" value="{{ user.gender or '' }}" placeholder="男/女"><br>
+        身高(cm)：<input type="number" step="0.1" name="height" value="{{ user.height or '' }}"><br>
+        体重(kg)：<input type="number" step="0.1" name="weight" value="{{ user.weight or '' }}"><br>
+        目标体重(kg)：<input type="number" step="0.1" name="target_weight" value="{{ user.target_weight or '' }}"><br>
+        <input type="submit" value="保存信息">
+    </form>
+</div>
+
+{% if bmr and tdee %}
+<div class="card" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+    <h3 style="color: white;">每日热量建议</h3>
+    <p style="font-size:18px;">基础代谢：<strong>{{ bmr }} kcal</strong><br>
+    推荐摄入：<strong>{{ tdee }} kcal</strong></p>
+    <small>基于中度活动水平</small>
+</div>
+{% endif %}
+
+{% if user.target_weight %}
+<div class="card">
+    <h3>减重目标：{{ user.weight }} → {{ user.target_weight }} kg</h3>
+    <div style="background: #eee; border-radius: 50px; height: 20px; overflow: hidden;">
+        <div style="width: {{ progress }}%; background: linear-gradient(90deg, #667eea, #764ba2); height: 100%; transition: 0.5s;"></div>
+    </div>
+    <p style="text-align: center; margin-top: 10px;">已完成 {{ progress }}%</p>
+</div>
+{% endif %}
+{% endblock %}
